@@ -27,8 +27,9 @@ Ataques de força bruta contra sistemas, redes, contas ou serviços **sem autori
 8. [Cenário 3 – Password Spraying em SMB](#cenário-3--password-spraying-em-smb)
 9. [Limitações do Medusa](#limitações-do-medusa)
 10. [Medidas de Mitigação e Prevenção](#medidas-de-mitigação-e-prevenção)
-11. [Conclusão e Aprendizados](#conclusão-e-aprendizados)
-12. [Referências](#referências)
+11. [Scripts de apoio](#scripts-de-apoio)
+12. [Conclusão e Aprendizados](#conclusão-e-aprendizados)
+13. [Referências](#referências)
 
 ---
 
@@ -86,8 +87,6 @@ Duas máquinas virtuais no **VirtualBox**, conectadas por uma **rede interna / h
 3. Subir as duas e anotar os IPs.
 4. Validar conectividade a partir do Kali: `ping -c 3 192.168.56.102`.
 
-*(Adicionar print da topologia / das VMs ligadas em `/images`.)*
-
 ---
 
 ## Reconhecimento (Recon)
@@ -111,8 +110,6 @@ Saída esperada (resumida) no Metasploitable 2:
 ```
 
 Isso confirma os três serviços que serão auditados: **FTP (21)**, **HTTP/DVWA (80)** e **SMB (139/445)**.
-
-*(Adicionar print da saída do Nmap em `/images`.)*
 
 ---
 
@@ -207,8 +204,6 @@ ftp> ls
 ftp> bye
 ```
 
-*(Adicionar print do `ACCOUNT FOUND` e do login FTP em `/images`.)*
-
 ---
 
 ## Cenário 2 – Força Bruta em Formulário Web (DVWA)
@@ -237,8 +232,6 @@ No **nível Low** o ataque funciona bem. A partir do nível **Medium/High**, o D
 hydra -l admin -P wordlists/senhas.txt 192.168.56.102 \
   http-get-form "/dvwa/vulnerabilities/brute/:username=^USER^&password=^PASS^&Login=Login:incorrect:H=Cookie: PHPSESSID=<sua_sessao>; security=low"
 ```
-
-*(Adicionar print do resultado do ataque ao formulário em `/images`.)*
 
 ---
 
@@ -276,8 +269,6 @@ smbclient //192.168.56.102/tmp -U msfadmin%msfadmin
 smb: \> ls
 smb: \> exit
 ```
-
-*(Adicionar print da enumeração e do acesso SMB em `/images`.)*
 
 ---
 
@@ -318,6 +309,19 @@ bantime  = 1h
 findtime = 10m
 ```
 Após 3 falhas em 10 minutos, o IP é banido por 1 hora — neutralizando o ataque automatizado.
+
+---
+
+## Scripts de apoio
+
+Além da documentação, o repositório inclui utilitários na pasta [`/scripts`](./scripts). Todos têm uso estritamente educacional e um cabeçalho explicando o escopo.
+
+| Script | Função |
+|---|---|
+| `recon.sh` | Reconhecimento do alvo (nmap + enum4linux) no laboratório |
+| `gerar_relatorio.sh` | Lê as saídas de nmap/Medusa e gera um relatório Markdown consolidado |
+| `hardening.sh` | Aplica medidas de defesa (fail2ban, recomendações SMB/FTP) em um host de teste |
+| `auditar_senhas.py` | Auditor defensivo que aponta senhas fracas e reforça a política de senhas |
 
 ---
 
