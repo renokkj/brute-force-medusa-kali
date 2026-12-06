@@ -1,11 +1,11 @@
-# 🛡️ Simulando um Ataque de Brute Force de Senhas com Medusa e Kali Linux
+# Simulando um Ataque de Brute Force de Senhas com Medusa e Kali Linux
 
 > Projeto prático do Bootcamp **Santander – Cibersegurança do Zero à Prática** (DIO).
 > Documentação de um laboratório de auditoria de senhas em **ambiente controlado e isolado**, cobrindo ataques de força bruta em **FTP**, **formulário web (DVWA)** e **SMB (password spraying)**, com as respectivas **medidas de mitigação**.
 
 ---
 
-## ⚠️ Aviso Legal e Ético
+## Aviso Legal e Ético
 
 Todo o conteúdo deste repositório foi executado em um **laboratório pessoal, isolado e de uso exclusivamente educacional**, composto por máquinas virtuais que eu mesma configurei em uma rede *host-only* (sem acesso à internet ou a redes de terceiros).
 
@@ -15,24 +15,24 @@ Ataques de força bruta contra sistemas, redes, contas ou serviços **sem autori
 
 ---
 
-## 📑 Índice
+## Índice
 
-1. [Objetivos de Aprendizagem](#-objetivos-de-aprendizagem)
-2. [Conceitos: o que é Força Bruta](#-conceitos-o-que-é-força-bruta)
-3. [Arquitetura do Laboratório](#-arquitetura-do-laboratório)
-4. [Reconhecimento (Recon)](#-reconhecimento-recon)
-5. [Criação das Wordlists](#-criação-das-wordlists)
-6. [Cenário 1 – Força Bruta em FTP](#-cenário-1--força-bruta-em-ftp)
-7. [Cenário 2 – Força Bruta em Formulário Web (DVWA)](#-cenário-2--força-bruta-em-formulário-web-dvwa)
-8. [Cenário 3 – Password Spraying em SMB](#-cenário-3--password-spraying-em-smb)
-9. [Limitações do Medusa](#-limitações-do-medusa)
-10. [Medidas de Mitigação e Prevenção](#-medidas-de-mitigação-e-prevenção)
-11. [Conclusão e Aprendizados](#-conclusão-e-aprendizados)
-12. [Referências](#-referências)
+1. [Objetivos de Aprendizagem](#objetivos-de-aprendizagem)
+2. [Conceitos: o que é Força Bruta](#conceitos-o-que-é-força-bruta)
+3. [Arquitetura do Laboratório](#arquitetura-do-laboratório)
+4. [Reconhecimento (Recon)](#reconhecimento-recon)
+5. [Criação das Wordlists](#criação-das-wordlists)
+6. [Cenário 1 – Força Bruta em FTP](#cenário-1--força-bruta-em-ftp)
+7. [Cenário 2 – Força Bruta em Formulário Web (DVWA)](#cenário-2--força-bruta-em-formulário-web-dvwa)
+8. [Cenário 3 – Password Spraying em SMB](#cenário-3--password-spraying-em-smb)
+9. [Limitações do Medusa](#limitações-do-medusa)
+10. [Medidas de Mitigação e Prevenção](#medidas-de-mitigação-e-prevenção)
+11. [Conclusão e Aprendizados](#conclusão-e-aprendizados)
+12. [Referências](#referências)
 
 ---
 
-## 🎯 Objetivos de Aprendizagem
+## Objetivos de Aprendizagem
 
 Ao final deste laboratório, os seguintes objetivos foram exercitados:
 
@@ -44,14 +44,15 @@ Ao final deste laboratório, os seguintes objetivos foram exercitados:
 
 ---
 
-## 🧠 Conceitos: o que é Força Bruta
+## Conceitos: o que é Força Bruta
 
 Um **ataque de força bruta** tenta descobrir uma credencial testando, de forma automatizada, muitas combinações de usuário e senha até encontrar uma válida. Variações importantes:
 
 | Técnica | Descrição | Por que funciona |
 |---|---|---|
-| **Brute force puro** | Testa todas as combinações possíveis de caracteres | Senhas curtas/simples |
+| **Brute force puro (permutação)** | Testa todas as combinações possíveis de caracteres | Senhas curtas/simples |
 | **Ataque de dicionário** | Testa senhas de uma lista pré-definida (wordlist) | Reuso de senhas comuns |
+| **Ataque híbrido** | Dicionário + variações (senha base + números, trocas de caracteres via *mangling rules*) | Senhas "base" com pequenas variações |
 | **Password spraying** | Testa **uma** senha comum contra **muitos** usuários | Evita bloqueio de conta por tentativas |
 | **Credential stuffing** | Usa pares usuário/senha vazados em outros serviços | Reuso de credenciais entre sistemas |
 
@@ -59,7 +60,7 @@ O **password spraying** é especialmente relevante em ambientes corporativos: ao
 
 ---
 
-## 🏗️ Arquitetura do Laboratório
+## Arquitetura do Laboratório
 
 Duas máquinas virtuais no **VirtualBox**, conectadas por uma **rede interna / host-only** (isolada da internet):
 
@@ -75,7 +76,7 @@ Duas máquinas virtuais no **VirtualBox**, conectadas por uma **rede interna / h
 └─────────────────────────────┘                              └─────────────────────────────┘
 ```
 
-> 💡 Os IPs acima são exemplos. Confirme os seus com `ip a` (Kali) e no login do Metasploitable. A rede **host-only** garante que o tráfego de ataque jamais saia do seu computador.
+> Os IPs acima são exemplos. Confirme os seus com `ip a` (Kali) e no login do Metasploitable. A rede **host-only** garante que o tráfego de ataque jamais saia do seu computador.
 
 **Credenciais padrão do Metasploitable 2:** usuário `msfadmin` / senha `msfadmin`.
 
@@ -85,11 +86,11 @@ Duas máquinas virtuais no **VirtualBox**, conectadas por uma **rede interna / h
 3. Subir as duas e anotar os IPs.
 4. Validar conectividade a partir do Kali: `ping -c 3 192.168.56.102`.
 
-📷 *Adicionar print da topologia / das VMs ligadas em `/images`.*
+*(Adicionar print da topologia / das VMs ligadas em `/images`.)*
 
 ---
 
-## 🔎 Reconhecimento (Recon)
+## Reconhecimento (Recon)
 
 Antes de qualquer tentativa de acesso, mapear os serviços expostos com o **Nmap**:
 
@@ -111,11 +112,11 @@ Saída esperada (resumida) no Metasploitable 2:
 
 Isso confirma os três serviços que serão auditados: **FTP (21)**, **HTTP/DVWA (80)** e **SMB (139/445)**.
 
-📷 *Adicionar print da saída do Nmap em `/images`.*
+*(Adicionar print da saída do Nmap em `/images`.)*
 
 ---
 
-## 📝 Criação das Wordlists
+## Criação das Wordlists
 
 A qualidade do ataque depende da qualidade das listas. Para o laboratório, criei listas pequenas e direcionadas (incluídas na pasta [`/wordlists`](./wordlists)).
 
@@ -153,13 +154,21 @@ gunzip -k /usr/share/wordlists/rockyou.txt.gz   # descompacta mantendo o .gz
 
 # cewl: gera wordlist a partir das palavras de um site/alvo web
 cewl http://192.168.56.102/ -w wordlists/cewl_alvo.txt
+
+# junção de listas: combinar várias wordlists em uma só (sem duplicatas)
+cat wordlists/senhas.txt wordlists/cewl_alvo.txt | sort -u > wordlists/combinada.txt
+
+# mangling rules: gerar variações de um dicionário (senha -> Senha, senha123, s3nha...)
+john --wordlist=wordlists/senhas.txt --rules --stdout > wordlists/senhas_variacoes.txt
 ```
+
+As *mangling rules* (ataque híbrido) aplicam transformações automáticas a cada palavra da lista — adicionar números/símbolos, alternar maiúsculas, trocar letras por números (*leet*) — cobrindo as senhas "quase fortes" que usuários costumam criar.
 
 > Em um ataque real contra senha forte, `rockyou.txt` (14+ milhões de senhas) é o ponto de partida. No laboratório, listas curtas bastam para demonstrar o conceito rapidamente.
 
 ---
 
-## 🗂️ Cenário 1 – Força Bruta em FTP
+## Cenário 1 – Força Bruta em FTP
 
 O serviço **vsftpd** na porta 21 aceita autenticação por usuário/senha — alvo clássico de força bruta.
 
@@ -198,11 +207,11 @@ ftp> ls
 ftp> bye
 ```
 
-📷 *Adicionar print do `ACCOUNT FOUND` e do login FTP em `/images`.*
+*(Adicionar print do `ACCOUNT FOUND` e do login FTP em `/images`.)*
 
 ---
 
-## 🌐 Cenário 2 – Força Bruta em Formulário Web (DVWA)
+## Cenário 2 – Força Bruta em Formulário Web (DVWA)
 
 O **DVWA** possui um módulo *Brute Force* próprio em `vulnerabilities/brute/`. Aqui o desafio é diferente do FTP: a aplicação responde sempre com HTTP 200, e o sucesso/falha é indicado por **uma string na página** (ex.: "Username and/or password incorrect.").
 
@@ -229,11 +238,11 @@ hydra -l admin -P wordlists/senhas.txt 192.168.56.102 \
   http-get-form "/dvwa/vulnerabilities/brute/:username=^USER^&password=^PASS^&Login=Login:incorrect:H=Cookie: PHPSESSID=<sua_sessao>; security=low"
 ```
 
-📷 *Adicionar print do resultado do ataque ao formulário em `/images`.*
+*(Adicionar print do resultado do ataque ao formulário em `/images`.)*
 
 ---
 
-## 🖧 Cenário 3 – Password Spraying em SMB
+## Cenário 3 – Password Spraying em SMB
 
 Simula um **cenário corporativo mal configurado**: vários usuários, uma senha fraca e comum. A estratégia é **password spraying** (uma senha → muitos usuários), que evita o bloqueio de contas.
 
@@ -268,11 +277,11 @@ smb: \> ls
 smb: \> exit
 ```
 
-📷 *Adicionar print da enumeração e do acesso SMB em `/images`.*
+*(Adicionar print da enumeração e do acesso SMB em `/images`.)*
 
 ---
 
-## 🧱 Limitações do Medusa
+## Limitações do Medusa
 
 Pontos observados durante o laboratório (reforçados na aula extra):
 
@@ -286,7 +295,7 @@ Cada limitação do atacante é, na prática, **uma recomendação de defesa**.
 
 ---
 
-## 🧯 Medidas de Mitigação e Prevenção
+## Medidas de Mitigação e Prevenção
 
 | Vetor | Mitigação recomendada |
 |---|---|
@@ -312,7 +321,7 @@ Após 3 falhas em 10 minutos, o IP é banido por 1 hora — neutralizando o ataq
 
 ---
 
-## ✅ Conclusão e Aprendizados
+## Conclusão e Aprendizados
 
 Este laboratório demonstrou, de ponta a ponta, como um ataque de força bruta é conduzido contra três serviços distintos (FTP, Web e SMB) em um ambiente **controlado e autorizado**, e — mais importante — **como cada ataque é neutralizado por boas práticas de segurança**.
 
@@ -326,7 +335,7 @@ Principais aprendizados:
 
 ---
 
-## 📚 Referências
+## Referências
 
 - [Kali Linux – Site Oficial](https://www.kali.org/)
 - [Medusa – Documentação](http://foofus.net/goons/jmk/medusa/medusa.html)
