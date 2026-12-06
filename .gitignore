@@ -1,0 +1,10 @@
+# Wordlists pesadas não versionar
+rockyou.txt
+*.gz
+
+# Logs locais
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db
